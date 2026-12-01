@@ -5,17 +5,31 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Privacy policy · Mullfox</title>
   <meta name="description" content="Privacy policy for Star Battle and other Mullfox apps: everything stays on your phone. No account, no ads, no analytics, no tracking.">
+  <meta name="theme-color" content="#070b1a">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="../star.svg" type="image/svg+xml">
+  <link rel="preload" href="../fonts/fraunces-600.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../fonts/manrope-500.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../style.css">
 </head>
 <body>
-<main>
-  <header>
-    <a class="studio" href="../">Mullfox</a>
+<div class="sky" aria-hidden="true"></div>
+
+<header class="site-head wrap">
+  <a class="brand" href="../"><img src="../star.svg" alt="" width="34" height="34">Mullfox</a>
+  <nav class="site-nav" aria-label="Pages">
+    <a class="chip" href="../">Support</a>
+    <a class="chip" href="./" aria-current="page">Privacy</a>
+  </nav>
+</header>
+
+<main class="wrap policy">
+  <section class="intro">
     <h1>Privacy policy</h1>
     <p class="meta">Applies to Star Battle for Android and iPhone, by Mullfox. Effective 1 December 2026.</p>
-  </header>
+  </section>
 
-  <div class="card">
+  <div class="summary surface">
     <p><strong>The short version:</strong> Star Battle keeps everything on your phone. There is no account, no
       advertising, no analytics and no tracking, and the app makes no network connections of its own. We do
       not collect personal data.</p>
@@ -27,7 +41,9 @@
     <li>your progress on each puzzle, your times and which puzzles you have solved;</li>
     <li>your settings, such as sound, haptics and the reminder time;</li>
     <li>your streak and which solving techniques you have used;</li>
-    <li>whether the full game is unlocked on this device.</li>
+    <li>whether the full game is unlocked on this device;</li>
+    <li>a log of how your recent puzzles went: for each one, the time of every move, hint and check, counted from
+      when you started it, never which cells you touched.</li>
   </ul>
   <p>None of this is sent to us or to anyone else.</p>
 
@@ -54,6 +70,17 @@
   <p>If you do send it, we receive your email address and your message. We use them only to reply and to
     fix the problem, never for marketing, and we delete them within 12 months of the conversation ending.
     You can ask us to delete them sooner.</p>
+
+  <h2>Your solve log</h2>
+  <p>Settings has a "Send my solve log" button, there mainly for testers. It saves the log described above as a
+    file and opens your phone's share sheet, so you choose whether and where to send it, for example by email
+    to us.</p>
+  <p>For each puzzle the file holds the pack and puzzle number, the app and engine versions, the date (the UTC
+    day only), whether you solved it, the total time, and the time of each move, hint and check, with the hint's
+    level and the solving technique it showed. It never holds your name, an account or device identifier, the
+    time of day, or which cells you touched.</p>
+  <p>If you send it to us, the email it arrives in is handled as described above. The log itself identifies no
+    one, and we use it only to make the puzzles' difficulty and hints better.</p>
 
   <h2>"Help improve the puzzles"</h2>
   <p>The app's Settings has a switch called "Help improve the puzzles". It is off unless you turn it on, and
@@ -83,11 +110,11 @@
 
   <h2>Contact</h2>
   <p>Questions about privacy: <a href="mailto:support@mullfox.com">support@mullfox.com</a>.</p>
-
-  <footer>
-    <a href="../">Support</a>
-    <span>© 2026 Mullfox</span>
-  </footer>
 </main>
+
+<footer class="site-foot wrap">
+  <a href="../">Support</a>
+  <span>© 2026 Mullfox</span>
+</footer>
 </body>
 </html>

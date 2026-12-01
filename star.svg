@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="3 3 94 94">
+  <defs>
+    <radialGradient id="b" cx="0.38" cy="0.3" r="0.8">
+      <stop offset="0" stop-color="#fff8dc"/>
+      <stop offset="0.35" stop-color="#ffd86b"/>
+      <stop offset="0.75" stop-color="#f4a93a"/>
+      <stop offset="1" stop-color="#d9792a"/>
+    </radialGradient>
+    <radialGradient id="c" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#fffbe8" stop-opacity="0.95"/>
+      <stop offset="1" stop-color="#fffbe8" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="r" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity="0.95"/>
+      <stop offset="0.5" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <path id="s" d="M45.65 15.88Q50 8 54.35 15.88L61.69 29.21Q64.11 33.58 69.02 34.53L83.96 37.4Q92.8 39.09 86.64 45.66L76.24 56.77Q72.83 60.42 73.45 65.38L75.33 80.48Q76.45 89.41 68.3 85.58L54.53 79.12Q50 77 45.47 79.12L31.7 85.58Q23.55 89.41 24.67 80.48L26.55 65.38Q27.17 60.42 23.76 56.77L13.36 45.66Q7.2 39.09 16.04 37.4L30.98 34.53Q35.89 33.58 38.31 29.21Z"/>
+    <clipPath id="k"><use href="#s"/></clipPath>
+  </defs>
+  <use href="#s" fill="url(#b)"/>
+  <g clip-path="url(#k)">
+    <path d="M50 53L35.89 33.58L50 8Z" fill="#fff" fill-opacity="0.27"/>
+    <path d="M50 53L50 8L64.11 33.58Z" fill="#fff" fill-opacity="0.2"/>
+    <path d="M50 53L64.11 33.58L92.8 39.09Z" fill="#783200" fill-opacity="0.03"/>
+    <path d="M50 53L92.8 39.09L72.83 60.42Z" fill="#783200" fill-opacity="0.13"/>
+    <path d="M50 53L72.83 60.42L76.45 89.41Z" fill="#783200" fill-opacity="0.25"/>
+    <path d="M50 53L76.45 89.41L50 77Z" fill="#783200" fill-opacity="0.25"/>
+    <path d="M50 53L50 77L23.55 89.41Z" fill="#783200" fill-opacity="0.13"/>
+    <path d="M50 53L23.55 89.41L27.17 60.42Z" fill="#783200" fill-opacity="0.02"/>
+    <path d="M50 53L27.17 60.42L7.2 39.09Z" fill="#fff" fill-opacity="0.2"/>
+    <path d="M50 53L7.2 39.09L35.89 33.58Z" fill="#fff" fill-opacity="0.28"/>
+  </g>
+  <circle cx="50" cy="57" r="19" fill="url(#c)" opacity="0.5"/>
+  <use href="#s" fill="none" stroke="url(#r)" stroke-width="2.2"/>
+  <ellipse cx="43" cy="24" rx="5.5" ry="2.3" transform="rotate(-62 43 24)" fill="#fff" fill-opacity="0.8"/>
+  <ellipse cx="41" cy="56" rx="3.9" ry="4.8" fill="#25163f"/>
+  <ellipse cx="59" cy="56" rx="3.9" ry="4.8" fill="#25163f"/>
+  <circle cx="42.5" cy="53.6" r="1.6" fill="#fff"/>
+  <circle cx="60.5" cy="53.6" r="1.6" fill="#fff"/>
+  <ellipse cx="32.5" cy="63.5" rx="4.4" ry="2.6" fill="#ff6f86" opacity="0.35"/>
+  <ellipse cx="67.5" cy="63.5" rx="4.4" ry="2.6" fill="#ff6f86" opacity="0.35"/>
+  <path d="M45.5 63Q50 67.5 54.5 63" fill="none" stroke="#25163f" stroke-width="2.4" stroke-linecap="round"/>
+</svg>

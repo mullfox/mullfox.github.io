@@ -5,44 +5,82 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Mullfox</title>
   <meta name="description" content="Mullfox makes quiet logic games: no ads, pay once, hints that make you think. Support for Star Battle.">
+  <meta name="theme-color" content="#070b1a">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="star.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/fraunces-600.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/manrope-500.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<main>
-  <header>
-    <span class="studio">Mullfox</span>
+<div class="sky" aria-hidden="true"></div>
+
+<header class="site-head wrap">
+  <a class="brand" href="./"><img src="star.svg" alt="" width="34" height="34">Mullfox</a>
+  <nav class="site-nav" aria-label="Pages">
+    <a class="chip" href="./" aria-current="page">Support</a>
+    <a class="chip" href="privacy/">Privacy</a>
+  </nav>
+</header>
+
+<main class="wrap">
+  <section class="intro">
     <h1>Quiet logic games.</h1>
     <p class="lead">No ads, no feed, pay once. Every puzzle has exactly one solution, and the hints teach the
       step instead of giving it away.</p>
-  </header>
+  </section>
 
-  <h2>Star Battle</h2>
-  <p>Place stars so every row, every column and every coloured region holds the same number of them, and no
-    two stars touch, not even corner to corner. A new sky every night.</p>
+  <section class="game surface" aria-labelledby="star-battle">
+    <img src="img/astronomer.webp" alt="The astronomer from Star Battle, holding a lantern" width="112" height="112">
+    <h2 id="star-battle">Star Battle</h2>
+    <p>Place stars so every row, every column and every coloured region holds the same number of them, and no
+      two stars touch, not even corner to corner. A new sky every night.</p>
+  </section>
 
-  <h2>Support</h2>
-  <div class="card">
-    <p>Write to <a href="mailto:support@mullfox.com">support@mullfox.com</a>. We reply within two working
-      days. In the app, Settings → Help &amp; feedback fills in the app and phone versions for you.</p>
-  </div>
-  <ul>
-    <li><strong>A puzzle seems wrong or impossible.</strong> Open the puzzle's menu and choose
-      <em>Report this puzzle</em>. It first checks your board: most of the time one mark is wrong, and it
-      shows you which and why. If the puzzle really is wrong, the report reaches us with everything we need to
-      fix it.</li>
-    <li><strong>Restoring your purchase.</strong> On a new phone, open Settings → Restore purchase, signed in
-      to the same Google or Apple account you bought with.</li>
-    <li><strong>When tonight's sky changes.</strong> A new daily puzzle arrives at 00:00 UTC. Missing a night
-      pauses your streak; it never resets.</li>
-    <li><strong>Refunds.</strong> Google and Apple handle refunds:
-      <a href="https://support.google.com/googleplay/answer/2479637">Google Play</a>,
-      <a href="https://reportaproblem.apple.com">Apple</a>.</li>
-  </ul>
+  <section aria-labelledby="support">
+    <h2 id="support">Support</h2>
+    <div class="contact surface">
+      <p class="write">Write to
+        <a class="button" href="mailto:support@mullfox.com">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+          support@mullfox.com</a></p>
+      <p>We reply within two working days. In the app, Settings → Help &amp; feedback fills in the app and phone
+        versions for you.</p>
+    </div>
 
-  <footer>
-    <a href="privacy/">Privacy policy</a>
-    <span>© 2026 Mullfox</span>
-  </footer>
+    <ul class="faq surface">
+      <li>
+        <span class="icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ff8fb0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg></span>
+        <h3>A puzzle seems wrong or impossible.</h3>
+        <p>Open the puzzle's menu and choose <em>Report this puzzle</em>. It first checks your board: most of the
+          time one mark is wrong, and it shows you which and why. If the puzzle really is wrong, the report reaches
+          us with everything we need to fix it.</p>
+      </li>
+      <li>
+        <span class="icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#c9d2ea" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4v4h4"/></svg></span>
+        <h3>Restoring your purchase.</h3>
+        <p>On a new phone, open Settings → Restore purchase, signed in to the same Google or Apple account you
+          bought with.</p>
+      </li>
+      <li>
+        <span class="icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M15.5 3.5a8.5 8.5 0 1 0 5 13.6A7 7 0 0 1 15.5 3.5z" fill="#ffd879"/></svg></span>
+        <h3>When tonight's sky changes.</h3>
+        <p>A new daily puzzle arrives at 00:00 UTC. Missing a night pauses your streak; it never resets.</p>
+      </li>
+      <li>
+        <span class="icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7fe6d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h13a3 3 0 0 1 0 6H8"/><path d="M8 3L4 7l4 4"/></svg></span>
+        <h3>Refunds.</h3>
+        <p>Google and Apple handle refunds:
+          <a href="https://support.google.com/googleplay/answer/2479637">Google Play</a>,
+          <a href="https://reportaproblem.apple.com">Apple</a>.</p>
+      </li>
+    </ul>
+  </section>
 </main>
+
+<footer class="site-foot wrap">
+  <a href="privacy/">Privacy policy</a>
+  <span>© 2026 Mullfox</span>
+</footer>
 </body>
 </html>

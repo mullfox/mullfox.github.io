@@ -1,18 +1,31 @@
 # mullfox.com
 
-The Mullfox website: the support page and the privacy policy for Star Battle (and later apps). Plain HTML and
-one stylesheet, served by GitHub Pages, in the Star Battle app's design (the night sky, Fraunces titles, Manrope
-text, gold and teal on navy).
+The Mullfox website, served by GitHub Pages: the studio's landing page, support, the press kit and the privacy
+policy for Star Battle (and later apps). Plain HTML, one stylesheet and a little JavaScript; no build step.
 
-- `index.html`: support (contact, common questions, refunds)
-- `privacy/index.html`: the privacy policy, linked from the app's Settings and from both store listings.
-  Its text is plain `h2`, `p` and `ul` inside `<main class="policy">`; a new section needs no classes.
-- `style.css`: the whole design. Colours are the app's tokens (`apps/starbattle/src/design/tokens.ts`).
+- `index.html`: the landing page. Hero, Codename Ember (the action game), Star Battle with its pinned dusk-hill
+  scene, a playable 6×6 puzzle, films, puzzle licensing for publishers, and the studio's stance.
+- `support/index.html`: contact and common questions. The app has no support URL of its own; it sends people
+  to support@mullfox.com, and this page is where the site points them.
+- `press/index.html`: fact sheet, logos, Mull and pictures. The downloads live in `press/files/`.
+- `privacy/index.html`: the privacy policy, linked from the app's Settings and from both store listings, so its
+  URL must never change. Its text is plain `h2`, `p` and `ul` inside `<div class="prose policy">`; a new
+  section needs no classes.
+- `css/site.css`: the whole design. Colours are the brand's (`design/brand`) and the app's night tokens.
+- `js/main.js`: the landing page's motion (scroll-linked scenes, entrances, the header, the films reel).
+  `js/puzzle.js`: the playable puzzle, with the game's real hints. `js/page.js`: the inner pages' header,
+  menu and entrances.
+- `js/vendor/anime.esm.min.js`: anime.js 5.1.0 (MIT, licence beside it), self-hosted.
 - `fonts/`: Fraunces 600 and Manrope 500/700/800, subset to Latin as woff2, with their SIL OFL licences.
-- `img/`: the far starfield and the astronomer, from the app. `star.svg` is the mark and the favicon.
+- `img/`: logos and Mull from `design/brand/mascot/master`, the dusk hill's five plates and the astronomer from
+  the app, and the printed puzzle sheets. `media/`: the end card loop and its poster.
 
-**Every file a page loads comes from this site.** No scripts, analytics, trackers, CDNs or Google Fonts, so the
-privacy page makes no third-party requests. Keep it that way: self-host anything new.
+**Every file a page loads comes from this site.** No analytics, trackers, CDNs or Google Fonts, so no page
+makes a third-party request. Keep it that way: self-host anything new.
+
+**Motion rules.** Every animation has a reduced-motion fallback (`html.rm`), and content stays visible if
+scripts fail: hidden start states apply only under `html.js`, which the page drops after 4 seconds if
+`main.js` never ran. Mull is never redrawn or animated inside; he only moves as a whole.
 
 When the app changes what it does with data, update the policy and its date before the app version ships.
 

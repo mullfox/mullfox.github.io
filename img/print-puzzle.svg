@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="416" height="444" viewBox="0 0 416 444">
+<rect width="416" height="444" fill="#ffffff"/>
+<line x1="48" y1="8" x2="48" y2="408" stroke="#9a9a9a" stroke-width="1"/>
+<line x1="8" y1="48" x2="408" y2="48" stroke="#9a9a9a" stroke-width="1"/>
+<line x1="88" y1="8" x2="88" y2="408" stroke="#9a9a9a" stroke-width="1"/>
+<line x1="8" y1="88" x2="408" y2="88" stroke="#9a9a9a" stroke-width="1"/>
+<line x1="128" y1="8" x2="128" y2="408" stroke="#9a9a9a" stroke-width="1"/>
+<line x1="8" y1="128" x2="408" y2="128" stroke="#9a9a9a" stroke-width="1"/>
+<line x1="168" y1="8" x2="168" y2="408" stroke="#9a9a9a" stroke-width="1"/>
+<line x1="8" y1="168" x2="408" y2="168" stroke="#9a9a9a" stroke-width="1"/>
+<line x1="208" y1="8" x2="208" y2="408" stroke="#9a9a9a" stroke-width="1"/>
+<line x1="8" y1="208" x2="408" y2="208" stroke="#9a9a9a" stroke-width="1"/>
+<line x1="248" y1="8" x2="248" y2="408" stroke="#9a9a9a" stroke-width="1"/>
+<line x1="8" y1="248" x2="408" y2="248" stroke="#9a9a9a" stroke-width="1"/>
+<line x1="288" y1="8" x2="288" y2="408" stroke="#9a9a9a" stroke-width="1"/>
+<line x1="8" y1="288" x2="408" y2="288" stroke="#9a9a9a" stroke-width="1"/>
+<line x1="328" y1="8" x2="328" y2="408" stroke="#9a9a9a" stroke-width="1"/>
+<line x1="8" y1="328" x2="408" y2="328" stroke="#9a9a9a" stroke-width="1"/>
+<line x1="368" y1="8" x2="368" y2="408" stroke="#9a9a9a" stroke-width="1"/>
+<line x1="8" y1="368" x2="408" y2="368" stroke="#9a9a9a" stroke-width="1"/>
+<path d="M48 8V48M88 48H128M128 48H168M168 48H208M248 8V48M208 48H248M328 8V48M328 48H368M48 48V88M88 48V88M128 48V88M128 88H168M168 88H208M208 88H248M248 88H288M368 48V88M328 88H368M48 88V128M88 88V128M48 128H88M88 128H128M248 88V128M208 128H248M288 88V128M328 88V128M288 128H328M128 128V168M128 168H168M208 128V168M288 128V168M248 168H288M328 128V168M8 208H48M48 208H88M88 208H128M168 168V208M128 208H168M208 168V208M248 168V208M208 208H248M248 208H288M328 168V208M8 248H48M48 248H88M88 248H128M128 248H168M168 248H208M208 248H248M288 208V248M248 248H288M328 208V248M328 248H368M48 288H88M88 288H128M128 288H168M168 288H208M288 248V288M248 288H288M288 288H328M368 248V288M328 288H368M48 288V328M8 328H48M208 288V328M168 328H208M248 288V328M288 328H328M88 368H128M168 328V368M128 368H168M168 368H208M248 328V368M288 328V368M248 368H288M328 328V368M328 368H368M88 368V408M208 368V408M368 368V408" stroke="#000000" stroke-width="3" stroke-linecap="square" fill="none"/>
+<rect x="8" y="8" width="400" height="400" stroke="#000000" stroke-width="4" fill="none"/>
+<text x="8" y="434" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#000000">two-star-medium-0001</text>
+</svg>

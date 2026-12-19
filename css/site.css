@@ -18,9 +18,9 @@
   --night-2: #0D1330;
   --night-ink: #EEF1FA;
   --night-soft: #C9D2EA;
-  --ember: #120F10;
+  --ember: #1C1214;
   --ember-ink: #EDE6DE;
-  --ember-soft: #B5AEA9;
+  --ember-soft: #C4B2A6;
   --ember-hot: #E0662F;
   --sage: #B9C7BC;
   --coal: #101217;
@@ -231,14 +231,22 @@ main { position: relative; z-index: 2; background: var(--bone); }
 /* ---------- Ember ---------- */
 
 .ember { position: relative; z-index: 2; overflow: hidden; background: var(--ember); color: var(--ember-ink); }
-.ember-inner { position: relative; min-height: max(100svh, 760px); display: flex; align-items: flex-end; padding: clamp(96px, 12vw, 176px) var(--m) clamp(72px, 9vw, 128px); }
-.ember canvas, .ember svg.cut { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.ember .scene-svg, .ember canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+/* A neutral shade behind the words on the left, so they read over the dusk. */
+.ember::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgba(18, 10, 14, 0.62) 0%, rgba(18, 10, 14, 0.38) 34%, rgba(18, 10, 14, 0) 58%); }
+.ember-inner { position: relative; z-index: 1; min-height: max(100svh, 760px); display: flex; align-items: flex-end; padding: clamp(96px, 12vw, 176px) var(--m) clamp(72px, 9vw, 128px); }
 .ember-copy { position: relative; max-width: 780px; }
 .ember h2 { margin: 0; font-weight: 800; font-size: clamp(3rem, 1.2rem + 7.6vw, 9rem); line-height: 0.88; letter-spacing: -0.02em; text-transform: uppercase; }
 .ember h2 .w { display: block; overflow: hidden; padding-bottom: 0.04em; }
-.ember .lead { margin-top: 28px; max-width: 40ch; }
+.ember .lead { margin-top: 28px; max-width: 37ch; }
+.ember .fire-glow, .ember .flame, .ember .smoke { transform-box: fill-box; transform-origin: 50% 100%; }
+.ember .fire-glow { transform-origin: 50% 50%; }
 @media (max-width: 999px) {
-  .ember svg.cut { inset: 0 0 auto 0; height: 36%; }
+  /* On narrow screens the village sits above the words and fades into the ground they stand on. */
+  .ember .scene-svg, .ember canvas { height: 66svh; min-height: 420px; bottom: auto; }
+  .ember .scene-svg { -webkit-mask-image: linear-gradient(#000 72%, transparent); mask-image: linear-gradient(#000 72%, transparent); }
+  .ember::after { display: none; }
+  .ember-inner { min-height: 0; padding-top: max(calc(66svh - 120px), 320px); }
 }
 .facts { margin: 36px 0 0; display: grid; grid-template-columns: auto 1fr; gap: 12px 28px; font-size: 1.0625rem; }
 .facts dt { color: var(--ember-soft); }

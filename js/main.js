@@ -117,12 +117,21 @@ if (wide && !reduced) {
   }, { enter: 'bottom top', leave: 'top top', sync: 0.25 });
 }
 
-/* ---------------- Codename Ember ---------------- */
+/* ---------------- Codename Ember: a village on its festival night, and a sickle's cut across the sky ---------------- */
 
 const ember = $('.ember');
+const sceneSvg = $('.scene-svg', ember);
 const slashPaths = $$('.slash path', ember);
 const sparkRects = $$('.spark-g rect', ember);
 const emberWords = $$('.ember h2 .w > span');
+
+// On narrow screens the scene frames the temple and the road in, not the grove the words sit on.
+const narrow = matchMedia('(max-width: 999px)');
+const fitScene = () => sceneSvg.setAttribute('viewBox', narrow.matches ? '540 40 900 860' : '0 0 1440 900');
+fitScene();
+narrow.addEventListener('change', fitScene);
+
+const loops = [];
 if (!reduced) {
   const drawn = svg.createDrawable(slashPaths);
   utils.set(drawn, { draw: '0 0' });
@@ -130,42 +139,76 @@ if (!reduced) {
   utils.set(emberWords, { y: '105%' });
   onceInView(ember, () => {
     const tl = createTimeline({ defaults: { ease: 'outExpo' } });
-    tl.add(drawn[0], { draw: ['0 0', '0 1'], duration: 900, ease: 'inOutQuart' }, 0)
-      .add(drawn[1], { draw: ['0 0', '0 1'], duration: 760, ease: 'inOutQuart' }, 120)
+    tl.add(drawn[0], { draw: ['0 0', '0 1'], duration: 950, ease: 'inOutQuart' }, 0)
+      .add(drawn[1], { draw: ['0 0', '0 1'], duration: 800, ease: 'inOutQuart' }, 120)
       .add(sparkRects, {
-        opacity: [0, 1], x: () => [utils.random(-90, -20), 0], y: () => [utils.random(30, 90), 0],
-        duration: () => utils.random(700, 1200), delay: stagger(40),
-      }, 520)
+        opacity: [0, 1, 0.85], x: () => [utils.random(-60, -10), 0], y: () => [utils.random(-50, -10), 0],
+        duration: () => utils.random(700, 1200), delay: stagger(45),
+      }, 560)
       .add(emberWords, { y: ['105%', '0%'], duration: 1100, delay: stagger(120) }, 200)
       .add($('[data-scramble]'), { innerHTML: scrambleText({ chars: 'A-Z', revealRate: 14, settleDuration: 500 }) }, 700);
   }, '0px 0px -30% 0px');
-  // The cut drifts as the section passes.
-  scrub(ember, (p) => { $('.slash', ember).style.transform = `translate(${lerp(30, -30, p)}px, ${lerp(40, -40, p)}px)`; });
+
+  // Depth: the hills, the village and the near grove move at their own speeds as the section passes.
+  const layers = [['.l-far', 10], ['.l-mid', 22], ['.l-near', 52], ['.slash', 34], ['.spark-g', 34]].map(([sel, d]) => [$(sel, ember), d]);
+  scrub(ember, (p) => {
+    for (const [el, d] of layers) el.style.transform = `translateY(${lerp(d, -d, p).toFixed(1)}px)`;
+  }, { sync: 0.18 });
+
+  // The festival, alive: lamps that flicker, fires that breathe, smoke that climbs and thins.
+  loops.push(animate($$('.lamp', ember), {
+    opacity: () => [utils.random(0.35, 0.7, 2), 1], duration: () => utils.random(500, 1500),
+    delay: () => utils.random(0, 1200), alternate: true, loop: true, ease: 'inOutSine', autoplay: false,
+  }));
+  loops.push(animate($$('.ek-star', ember), {
+    opacity: () => [utils.random(0.2, 0.5, 2), 1], duration: () => utils.random(1600, 3600),
+    delay: () => utils.random(0, 2000), alternate: true, loop: true, ease: 'inOutSine', autoplay: false,
+  }));
+  loops.push(animate($$('.fire-glow', ember), {
+    scale: () => [utils.random(0.95, 0.98, 2), utils.random(1.02, 1.06, 2)], opacity: [0.85, 1],
+    duration: () => utils.random(220, 520), alternate: true, loop: true, ease: 'inOutSine', autoplay: false,
+  }));
+  loops.push(animate($$('.flame', ember), {
+    scaleY: () => [utils.random(0.85, 0.95, 2), utils.random(1.05, 1.2, 2)], scaleX: [1, 0.92],
+    duration: () => utils.random(160, 360), alternate: true, loop: true, ease: 'inOutSine', autoplay: false,
+  }));
+  loops.push(animate($$('.smoke', ember), {
+    y: [0, -70], opacity: [0, 0.3, 0], scaleX: [0.8, 1.4],
+    duration: 7200, delay: stagger(1200), loop: true, ease: 'linear', autoplay: false,
+  }));
 }
 
-// Embers rising: a few dozen warm points on a canvas, running only while the section is on screen.
+// Embers from the fires in the square: warm points rising on a canvas, only while the section is on screen.
 (function embers() {
   const canvas = $('.embers', ember);
   const ctx = canvas.getContext('2d');
-  let w = 0, h = 0, raf = 0, last = 0, parts = [];
-  const spawn = (p, anywhere) => {
-    p.x = w * (0.3 + 0.7 * Math.random());
-    p.y = anywhere ? Math.random() * h : h + 8;
-    p.r = 0.6 + Math.random() * 1.9;
-    p.vy = 14 + Math.random() * 42;
-    p.vx = -10 + Math.random() * 16;
-    p.life = anywhere ? Math.random() * 4 : 0;
-    p.max = 4 + Math.random() * 6;
+  const sources = $$('.fire-pt', ember);
+  let w = 0, h = 0, raf = 0, last = 0, parts = [], origin = [];
+  const where = () => {
+    const box = canvas.getBoundingClientRect();
+    origin = sources.map((el) => { const r = el.getBoundingClientRect(); return [r.left - box.left, r.top - box.top]; });
+  };
+  const spawn = (p, aged) => {
+    const [fx, fy] = origin[Math.floor(Math.random() * origin.length)] || [w * 0.7, h * 0.7];
+    p.x = fx + (Math.random() - 0.5) * 10;
+    p.y = fy;
+    p.r = 0.6 + Math.random() * 1.6;
+    p.vy = 16 + Math.random() * 44;
+    p.vx = -8 + Math.random() * 14;
+    p.max = 2.5 + Math.random() * 5;
+    p.life = 0;
     p.ph = Math.random() * 6.283;
     p.hot = Math.random();
+    if (aged) { const t = Math.random() * p.max; p.life = t; p.y -= p.vy * t; p.x += p.vx * t; }
     return p;
   };
   const size = () => {
     const dpr = Math.min(devicePixelRatio || 1, 2);
-    w = ember.clientWidth; h = ember.clientHeight;
+    w = canvas.clientWidth; h = canvas.clientHeight;
     canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const n = Math.round(Math.min(80, w / 18));
+    where();
+    const n = Math.round(Math.min(70, w / 20));
     parts = Array.from({ length: n }, () => spawn({}, true));
   };
   const draw = (t, dt) => {
@@ -174,12 +217,12 @@ if (!reduced) {
     for (const p of parts) {
       p.life += dt;
       p.y -= p.vy * dt;
-      p.x += (p.vx + Math.sin(t / 900 + p.ph) * 10) * dt;
+      p.x += (p.vx + Math.sin(t / 700 + p.ph) * 12) * dt;
       const k = p.life / p.max;
       if (k >= 1 || p.y < -10) { spawn(p, false); continue; }
-      const flicker = 0.6 + 0.4 * Math.sin(t / 120 + p.ph * 7);
-      ctx.globalAlpha = Math.sin(Math.PI * k) * flicker * 0.9;
-      ctx.fillStyle = p.hot > 0.75 ? '#FFD9A0' : p.hot > 0.3 ? '#F08A4B' : '#E0662F';
+      const flicker = 0.6 + 0.4 * Math.sin(t / 110 + p.ph * 7);
+      ctx.globalAlpha = Math.sin(Math.PI * Math.min(1, k * 1.4)) * (1 - k * 0.5) * flicker;
+      ctx.fillStyle = p.hot > 0.7 ? '#FFE2A8' : p.hot > 0.3 ? '#F5A15A' : '#E0662F';
       ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.283); ctx.fill();
     }
     ctx.globalAlpha = 1;
@@ -187,6 +230,7 @@ if (!reduced) {
   const loop = (t) => {
     const dt = Math.min(0.05, (t - (last || t)) / 1000);
     last = t;
+    where();
     draw(t, dt);
     raf = requestAnimationFrame(loop);
   };
@@ -195,6 +239,7 @@ if (!reduced) {
   if (reduced) { draw(0, 0); return; }
   whileInView(ember, (on) => {
     cancelAnimationFrame(raf); last = 0;
+    loops.forEach((a) => (on ? a.play() : a.pause()));
     if (on && !document.hidden) raf = requestAnimationFrame(loop);
   });
 })();

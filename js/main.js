@@ -4,7 +4,7 @@
 
 import { animate, createTimeline, stagger, onScroll, svg, utils, createAnimatable, splitText, scrambleText } from './vendor/anime.esm.min.js';
 import { initPuzzle, drawBoard } from './puzzle.js';
-import { stage } from './stage.js';
+import { stage, footFox } from './stage.js';
 
 window.__mullfox = true;
 const A = { animate, stagger, utils };
@@ -111,10 +111,10 @@ if (fine && !reduced) {
   hero.addEventListener('pointerleave', () => { mull.fox.lookAt(null); movers.forEach(([a]) => a.x(0)); });
 }
 
-// The hero stays put on wide screens while Ember slides over it: it drifts up and dusk falls on it.
+// The hero stays put on wide screens while Star Battle slides over it: it drifts up and dusk falls on it.
 if (wide && !reduced) {
   const dim = $('.hero-dim');
-  scrub($('.ember'), (p) => {
+  scrub($('.sb'), (p) => {
     heroInner.style.transform = `translateY(${-9 * p}%)`;
     dim.style.opacity = String(0.6 * p);
   }, { enter: 'bottom top', leave: 'top top', sync: 0.25 });
@@ -394,7 +394,7 @@ if (!reduced) {
     const e = 1 - p;
     reelFrame.style.clipPath = `inset(${(e * 6).toFixed(2)}% ${(e * margin).toFixed(1)}px round ${(e * 28).toFixed(1)}px)`;
     video.style.transform = `scale(${(1 + e * 0.12).toFixed(4)})`;
-  }, { enter: 'bottom top', leave: 'top top', sync: 0.2 });
+  }, { enter: 'bottom top', leave: 'center center', sync: 0.2 });
 }
 
 /* ---------------- Licensing: the answer page slides out from behind the puzzle ---------------- */
@@ -468,15 +468,7 @@ if (fine && !reduced) {
 /* ---------------- Footer: the name settles in as the page lifts away ---------------- */
 
 const footMark = $('.foot-name');
-// Asleep on his own name; he opens his eyes if you come near, then dozes off again.
-{
-  const el = $('[data-mull-foot]');
-  const { fox } = stage(el, { dark: true, reduced, mood: 'sleepy', viewBox: '-110 90 540 540' });
-  if (!reduced && fine) {
-    el.addEventListener('pointerenter', () => fox.clear().mood('curious').earFlick(1));
-    el.addEventListener('pointerleave', () => fox.after(1.4, () => fox.mood('neutral', { topL: -0.2, topR: -0.2 })).after(2.6, () => fox.mood('sleepy')));
-  }
-}
+footFox($('[data-mull-foot]'), { reduced, fine });
 const footAnim = reduced ? null : createAnimatable(footMark, { scale: 700, y: 700, opacity: 700, ease: 'outQuart' });
 
 /* ---------------- One scroll loop for the cheap things ---------------- */
@@ -497,7 +489,7 @@ function onScrollFrame() {
   if (footAnim) {
     const fh = $('.site-foot').offsetHeight;
     const p = clamp01((innerHeight - main.getBoundingClientRect().bottom) / fh);
-    footAnim.scale(lerp(0.9, 1, p)); footAnim.y(lerp(60, 0, p)); footAnim.opacity(lerp(0.35, 1, p));
+    footAnim.scale(lerp(0.9, 1, p)); footAnim.y(lerp(24, 0, p)); footAnim.opacity(lerp(0.35, 1, p));
   }
 }
 addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(onScrollFrame); } }, { passive: true });

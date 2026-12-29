@@ -25,3 +25,11 @@ export function stage(el, { dark = false, pal, reduced = false, mood = 'smile', 
   new IntersectionObserver((entries) => entries.forEach((e) => { if (e.isIntersecting) live.add(s); else live.delete(s); wake(); }), { rootMargin: '60px' }).observe(el);
   return s;
 }
+
+/** Asleep on the studio's name in every footer; he opens his eyes if you come near, then dozes off again. */
+export function footFox(el, { reduced, fine }) {
+  const { fox } = stage(el, { dark: true, reduced, mood: 'sleepy', viewBox: '-110 90 540 540' });
+  if (reduced || !fine) return;
+  el.addEventListener('pointerenter', () => fox.clear().mood('curious').earFlick(1));
+  el.addEventListener('pointerleave', () => fox.after(1.4, () => fox.mood('neutral', { topL: -0.2, topR: -0.2 })).after(2.6, () => fox.mood('sleepy')));
+}

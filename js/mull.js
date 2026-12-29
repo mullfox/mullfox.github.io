@@ -9,6 +9,7 @@
 // The tail is a chain that bends from the root and arrives late. Colours are flat, with one shade for depth.
 
 export const PAL = {
+  blush: '#E39A7E',
   coat: '#B34D31', shade: '#8A3A26', oat: '#EFE3CF', oatShade: '#D8C5A8', ear: '#E6C4B2',
   ink: '#22263A', inkLit: '#3A4058', star: '#E6B94A', glint: '#FFFFFF', tongue: '#D98873',
 };
@@ -78,6 +79,17 @@ const NOSE = mirror([[0, 47, 104, -8, 0, 8, 0], [14, 51, 102, -3, -4, 1, 5], [4,
 // The ear in its own plane: s across (+ = away from the head), u up.
 const EAR = [[-35, -20, 0, 6, -14, 0, 36], [12, 106, 0, -25, -40, 13, -34], [38, -14, 0, 5, 40, -4, -22]];
 const EAR_IN = [[-20, -6, 0, 4, -10, 1, 28], [7, 78, 0, -14, -28, 9, -22], [25, -4, 0, 4, 28, -6, -12]];
+// The rounder head and ears that `build` blends towards: same nodes, softer handles.
+const HEAD_R = mirror([
+  [0, -72, 0, -38, 0, 38, 0], [90, -16, 0, -4, -34, 4, 22], [127, 44, -8, -21, -12, -13, 4], [103, 57, 6, 9, -4, 1, 3],
+  [109, 77, 8, -7, -9, -17, 5], [55, 97, 30, 22, -6, -17, 5], [0, 105, 40, 22, 0, -22, 0],
+]);
+const MASK_R = mirror([
+  [0, 40, 88, -7, -3, 7, -3], [21, 25, 84, -7, 8, 9, -12], [52, 10, 66, -17, -2, 24, 2], [117, 43, -2, -24, -12, -13, 4],
+  [96, 57, 12, 9, -4, 1, 3], [101, 74, 12, -7, -8, -16, 5], [53, 91, 36, 20, -6, -16, 4], [0, 98, 46, 21, 0, -21, 0],
+]);
+const EAR_R = [[-37, -20, 0, 7, -14, -3, 40], [7, 100, 0, -20, -1, 19, 1], [40, -14, 0, 5, 44, -4, -22]];
+const EAR_IN_R = [[-20, -6, 0, 4, -10, -2, 30], [4, 72, 0, -12, -2, 13, 1], [26, -4, 0, 4, 32, -6, -12]];
 const GROUND = 614;
 // Body, facing right. Figure space.
 const TORSO = [
@@ -126,32 +138,38 @@ export const REST = {
   shadow: 1,
 };
 
-export function draw(p, { dark = false, star = true, pal: own } = {}) {
+// Proportions. Mull is the "Young fox" the owner chose on 29 Dec 2026. FIRST is the taller fox he grew from, kept for reference.
+export const FIRST = { head: 1, bodyW: 1, bodyH: 1, round: 0, eye: 1, eyeW: 1, eyeX: 0, eyeY: 0, nose: 1, noseY: 0, mouthY: 0, earH: 1, earW: 1, earRound: 0, earX: 0, tail: 1, tailW: 1, tailOut: 0, tailMove: 1, blush: 0, tuck: 0, lid: 0 };
+export const BUILD = { ...FIRST, head: 1.15, bodyW: .95, bodyH: .85, round: .9, eye: 1.36, eyeW: 1.08, eyeY: 9, eyeX: 3, lid: .24, nose: .82, noseY: 3, earH: .84, earW: 1.06, earRound: .5, earX: 3, tail: .92, tailW: 1.06, tailOut: .34, tailMove: .82, tuck: 6 };
+const mix = (A, C, t) => t ? A.map((a, i) => a.map((v, j) => lerp(v, C[i][j], t))) : A;
+export function draw(p, { dark = false, star = true, pal: own, build } = {}) {
+  const G = build ? { ...BUILD, ...build } : BUILD;
   const pal = own ? { ...PAL, ...own } : PAL;
   const out = []; const add = (id, d, fill, o = {}) => out.push({ id, d, fill, ...o });
     // body space: planted at the ground, leaning and squashing more the higher you go
   const sy = 1 - p.squash * .1, sx = 1 + p.squash * .05;
   const B = (x, y) => { const h = (GROUND - y) / 260; const br = p.breath * smoothstep(0, .6, h) * (1 - smoothstep(.75, 1.05, h));
+    y = GROUND - (GROUND - y) * G.bodyH; x = 240 + (x - 240) * G.bodyW;
     return [240 + (x - 240) * (sx + br * .012) + p.lean * max(0, h) ** 1.5, GROUND - (GROUND - y) * sy - p.breath * 1.6 * clamp(h)]; };
 
   if (p.shadow) add('shadow', ellipse(214, 617, 142 * sx, 8), pal.ink, { opacity: dark ? .34 : .09 });
 
   /* tail */
   {
-    let [x, y] = B(186, 578); const S = [[x, y]]; let acc = 0; const H = [];
-    for (let i = 0; i < TN; i++) { acc += p.tail[i]; const h = tailRest.h[i] + acc; H.push(h); x += cos(h) * tailRest.step; y += sin(h) * tailRest.step; S.push([x, y]); }
+    const tW = (t) => tailW(t) * G.tailW; let [x, y] = B(186, 578); y -= max(0, G.tailW - 1) * 40 + (1 - G.bodyH) * 26; const S = [[x, y]]; let acc = 0; const H = [];
+    for (let i = 0; i < TN; i++) { acc += p.tail[i] * G.tailMove - (i > 3 && i < 12 ? -G.tailOut * -1 / 8 : i > 14 && i < 24 ? -G.tailOut * .55 / 9 : 0); const h = tailRest.h[i] + acc; H.push(h); x += cos(h) * tailRest.step * G.tail; y += sin(h) * tailRest.step * G.tail; S.push([x, y]); }
     const edge = (inset, from, to) => { const L = [], R = [];
-      for (let i = from; i <= to; i++) { const t = i / TN, h = i === 0 ? H[0] : i === TN ? H[TN - 1] : (H[i - 1] + H[i]) / 2, w = max(0, tailW(t) - inset);
+      for (let i = from; i <= to; i++) { const t = i / TN, h = i === 0 ? H[0] : i === TN ? H[TN - 1] : (H[i - 1] + H[i]) / 2, w = max(0, tW(t) - inset);
         const nx = -sin(h), ny = cos(h); L.push([S[i][0] + nx * w * .92, S[i][1] + ny * w * .92]); R.push([S[i][0] - nx * w * 1.08, S[i][1] - ny * w * 1.08]); }
       return [L, R]; };
     const [L, R] = edge(0, 0, TN); const tip = [S[TN][0], S[TN][1], 0];
     add('tail', segD(through([...L.slice(0, -1), tip, ...R.slice(0, -1).reverse()], true)), pal.coat);
     // a soft shade down the inner side of the brush
-    const [, Ri] = edge(0, 2, 21); const inn = Ri.map((q, k) => { const i = k + 2, t = k / (Ri.length - 1), h = (H[i - 1] + H[i]) / 2, w = tailW(i / TN); const a = w * (1.08 - .62 * sin(PI * t) ** .8); return [S[i][0] + sin(h) * a, S[i][1] - cos(h) * a]; });
+    const [, Ri] = edge(0, 2, 21); const inn = Ri.map((q, k) => { const i = k + 2, t = k / (Ri.length - 1), h = (H[i - 1] + H[i]) / 2, w = tW(i / TN); const a = w * (1.08 - .62 * sin(PI * t) ** .8); return [S[i][0] + sin(h) * a, S[i][1] - cos(h) * a]; });
     add('tailShade', segD(through([...Ri.map((q, k) => k === 0 || k === Ri.length - 1 ? [...q, 0] : q), ...inn.slice(1, -1).reverse()], true)), pal.shade, { opacity: .55 });
     // the oat tip: inside a coat rim, with a fur chevron
     const a = 23, [l, r] = edge(6.5, a, TN - 1); const e = TN - 1; const end = [lerp(S[e][0], S[TN][0], .35), lerp(S[e][1], S[TN][1], .35), 0];
-    const at = (i, k) => { const j = Math.floor(i), v = i - j, h = (H[j - 1] + H[j]) / 2, w = tailW(i / TN) - 6.5, c = mid(S[j], S[j + 1], v); return [c[0] - sin(h) * w * k, c[1] + cos(h) * w * k, 0]; };
+    const at = (i, k) => { const j = Math.floor(i), v = i - j, h = (H[j - 1] + H[j]) / 2, w = tW(i / TN) - 6.5, c = mid(S[j], S[j + 1], v); return [c[0] - sin(h) * w * k, c[1] + cos(h) * w * k, 0]; };
     add('tailTip', segD(through([[...l[0], 0], ...l.slice(1, -1), end, ...r.slice(1, -1).reverse(), [...r[0], 0], at(a - 1.6, -.66), at(a + .3, -.36), at(a - 2.4, 0), at(a + .3, .36), at(a - 1.6, .66)], true)), pal.oat);
   }
 
@@ -185,7 +203,7 @@ export function draw(p, { dark = false, star = true, pal: own } = {}) {
   const [nx, ny] = B(268, 372);
   const H3 = (x, y, z = 0) => {
     const X = x * cy + z * syw, Z = -x * syw + z * cy, Y = y * cp + Z * sp, Z2 = -y * sp + Z * cp, k = 760 / (760 - Z2);
-    const hx = X * k + p.headX, hy = Y * k - 84 + p.headY;                 // skull centre sits 84 above the neck
+    const hx = X * k * G.head + p.headX, hy = (Y * k - 84 + G.tuck) * G.head + p.headY;                 // skull centre sits 84 above the neck
     return [nx + hx * cr - hy * sr, ny + hx * sr + hy * cr];
   };
   // the skull is a ball: its outline does not narrow when it turns, so those points only shift a little
@@ -193,7 +211,7 @@ export function draw(p, { dark = false, star = true, pal: own } = {}) {
 
   /* shadow of the head on the neck */
   {
-    const d = segD(segs(HEAD, (x, y, z) => { const q = Hskull(x, y, z); return [q[0] - 5, q[1] + 15]; }));
+    const d = segD(segs(mix(HEAD, HEAD_R, G.round), (x, y, z) => { const q = Hskull(x, y, z); return [q[0] - 5, q[1] + 15]; }));
     add('neckShade', d, pal.shade, { clip: torso }); add('ruffShade', d, pal.oatShade, { clip: ruff });
   }
 
@@ -201,27 +219,30 @@ export function draw(p, { dark = false, star = true, pal: own } = {}) {
   const ear = (side, swivel, lean) => {
     const id = side > 0 ? 'earR' : 'earL', phi = swivel * rad(62) , la = rad(15 + lean);
     const cw = sqrt(cos(phi) ** 2 + (.5 * sin(phi)) ** 2), dep = 12;
-    const at = (cup) => (s, u) => { const ss = s * (cup ? max(.16, cos(phi)) : cw) + (cup ? sin(phi) * dep : 0), zz = -14 - s * sin(phi) * .6 + (cup ? 8 * cos(phi) : 0);
-      const x = 49 + ss * cos(la) + u * sin(la), y = -54 + ss * sin(la) * .9 - u * cos(la); return H3(side * x, y, zz); };
-    const s = segs(EAR, at(false)), a = split(s[0], .69), b = split(s[1], .33);
+    const at = (cup) => (s, u) => { s *= G.earW; u = u > 0 ? u * G.earH : u; const ss = s * (cup ? max(.16, cos(phi)) : cw) + (cup ? sin(phi) * dep : 0), zz = -14 - s * sin(phi) * .6 + (cup ? 8 * cos(phi) : 0);
+      const x = 49 + G.earX + ss * cos(la) + u * sin(la), y = -54 + ss * sin(la) * .9 - u * cos(la); return H3(side * x, y, zz); };
+    const s = segs(mix(EAR, EAR_R, G.earRound), at(false)), a = split(s[0], .69), b = split(s[1], .33);
     if (dark) add(id + 'Rim', segD(s), pal.coat, { stroke: pal.coat, sw: 7 });
     add(id, segD(s), pal.coat);
     // turning shows the back of the ear on the edge nearer the crown
-    const wb = clamp(swivel * 1.15); add(id + 'Back', segD(segs(EAR, (x, u) => at(false)(x - lerp(76, 30, wb), u))), pal.shade, { clip: segD(s), opacity: swivel > .02 ? 1 : 0 });
-    add(id + 'In', segD(segs(EAR_IN, at(true))), pal.ear, { clip: segD(s) });
+    const wb = clamp(swivel * 1.15); add(id + 'Back', segD(segs(mix(EAR, EAR_R, G.earRound), (x, u) => at(false)(x - lerp(76, 30, wb), u))), pal.shade, { clip: segD(s), opacity: swivel > .02 ? 1 : 0 });
+    add(id + 'In', segD(segs(mix(EAR_IN, EAR_IN_R, G.earRound), at(true))), pal.ear, { clip: segD(s) });
     const m = mid(a[1][0], b[0][3], .5), base = at(false)(0, -10), dd = hypot(base[0] - m[0], base[1] - m[1]) || 1;
     const q = [m[0] + (base[0] - m[0]) / dd * 9, m[1] + (base[1] - m[1]) / dd * 9];
     add(id + 'Tip', `M${pt(a[1][0])}C${pt(a[1][1])} ${pt(a[1][2])} ${pt(a[1][3])}C${pt(b[0][1])} ${pt(b[0][2])} ${pt(b[0][3])}Q${pt(q)} ${pt(a[1][0])}Z`, pal.ink, { stroke: dark ? 'none' : pal.ink, sw: .6 });
   };
   ear(-1, p.earL, p.earLl); ear(1, p.earR, p.earRl);
 
-  const head = segD(segs(HEAD, Hskull));
+  const head = segD(segs(mix(HEAD, HEAD_R, G.round), Hskull));
   add('head', head, pal.coat, { stroke: pal.coat, sw: 7 });
-  add('mask', segD(segs(MASK, H3)), pal.oat);
+  add('mask', segD(segs(mix(MASK, MASK_R, G.round), H3)), pal.oat);
+
+  if (G.blush) for (const sd of [-1, 1]) { const c = H3(sd * 76, 50 + G.eyeY * .4, 34); add(sd > 0 ? 'blushR' : 'blushL', ellipse2(c, 14 * G.head * cy, 8 * G.head), pal.blush, { opacity: G.blush, clip: segD(segs(mix(MASK, MASK_R, G.round), H3)) }); }
 
   /* eyes: an ink ellipse cut by two lids, all one shape, so a blink, a squint and a smile are the same eye */
   const eye = (side, top, bot, slant, curve) => {
-    const id = side > 0 ? 'eyeR' : 'eyeL', rx = 13.2 * p.big, ry = 17 * p.big, ex = side * 37, ey = 1;
+    if (G.lid) top -= G.lid * smoothstep(.9, 1.9, bot - top);   // a cuter build holds an open eye wider; blinks and squints are untouched
+    const id = side > 0 ? 'eyeR' : 'eyeL', E = p.big * G.eye, rx = 13.2 * E * G.eyeW, ry = 17 * E, ex = side * (37 + G.eyeX), ey = 1 + G.eyeY;
     const gx = p.gazeX * 4.6, gy = p.gazeY * 4.6; const at = (x, y) => H3(ex + x, ey + y, 62 - abs(x) * .3);
     const bow = (x) => ry * curve * (x / (rx + 2)) ** 2, sl = (x) => slant * side * x * .5;   // slant + = outer end lower
     const lidT = (x) => ry * top + bow(x) + sl(x), lidB = (x) => ry * bot + bow(x) * .5 + sl(x) * .5;
@@ -235,24 +256,24 @@ export function draw(p, { dark = false, star = true, pal: own } = {}) {
       const w = lerp(2.6 * smoothstep(-1, .2, o) * (1 - smoothstep(.6, 1, o)), 0, shut), x = lerp(xo, xs, shut), y = lerp(yo, ys, shut); T.push(at(x, y - w * .75)); U.push(at(x, y + w * .55 + .3)); }
     add(id + 'Lid', segD(through([[...T[0], 0], ...T.slice(1, -1), [...T[N], 0], ...U.slice(1, -1).reverse()], true)), pal.ink, { stroke: pal.ink, sw: lerp(.8, 5.2, shut) });
     // one light, high and to the left, kept under the lid; a small bounce opposite
-    const open = smoothstep(.6, 1.2, gap), hx = gx - 4.2 * p.big + p.gazeX * 1.6, hy = max(gy - 6.8 * p.big + p.gazeY * 1.6, lidT(hx) + 7 * p.big);
-    add(id + 'Hi', ellipseAt(at(hx, hy), 4.6 * p.big * open), pal.glint); add(id + 'Lo', ellipseAt(at(gx + 4.8, gy + 7.6), 1.9 * open), pal.glint, { opacity: .5 });
+    const open = smoothstep(.6, 1.2, gap), hx = gx - 4.2 * E + p.gazeX * 1.6, hy = max(gy - 6.8 * E + p.gazeY * 1.6, lidT(hx) + 7 * E);
+    add(id + 'Hi', ellipseAt(at(hx, hy), 4.6 * E * open), pal.glint); add(id + 'Lo', ellipseAt(at(gx + 4.8 * G.eye, gy + 7.6 * G.eye), 1.9 * G.eye ** 1.6 * open), pal.glint, { opacity: .5 });
   };
   eye(-1, p.topL, p.botL, p.slantL, p.curveL); eye(1, p.topR, p.botR, p.slantR, p.curveR);
 
   /* brows: only while he acts */
   const brow = (side, h, ang) => {
-    const id = side > 0 ? 'browR' : 'browL', y = -25 - h * 9; const at = (x, yy) => H3(side * (38 + x), y + yy, 66);
+    const id = side > 0 ? 'browR' : 'browL', y = -25 - h * 9 + G.eyeY - (G.eye - 1) * 20; const at = (x, yy) => H3(side * (38 + G.eyeX + x), y + yy, 66);
     const A = [], I = []; for (let i = 0; i <= 8; i++) { const u = i / 8, x = lerp(-15, 16, u), arch = -(4 + h * 4) * (1 - (2 * u - 1) ** 2), tilt = -ang * 7 * (u * 2 - 1), w = 3.3 * sin(PI * lerp(.14, .93, u)) ** .7; A.push(at(x, arch + tilt - w)); I.push(at(x, arch + tilt + w)); }
     add(id, segD(through([...A, ...I.reverse()], true)), pal.ink, { opacity: clamp(p.brow) });
   };
   brow(-1, p.browL, p.browLa); brow(1, p.browR, p.browRa);
 
   /* nose and mouth */
-  add('nose', segD(segs(NOSE, H3)), pal.ink);
-  add('noseHi', segD(through([[-7, 50.5], [-1, 49.3], [4, 50.4]].map(([x, y]) => H3(x, y, 105))), false), 'none', { stroke: pal.inkLit, sw: 2.4 });
+  add('nose', segD(segs(NOSE, (x, y, z) => H3(x * G.nose, 47 + G.noseY + (y - 47) * G.nose, z))), pal.ink);
+  add('noseHi', segD(through([[-7, 50.5], [-1, 49.3], [4, 50.4]].map(([x, y]) => H3(x * G.nose, 47 + G.noseY + (y - 47) * G.nose, 105))), false), 'none', { stroke: pal.inkLit, sw: 2.4 });
   {
-    const m = (x, y) => H3(x + p.mouthX * 9, y, 98), w = 13 * p.mouthW * (1 - p.purse * .72), c = p.smile * 8, y0 = 72 - p.smile * 1.5, op = p.open * 15;
+    const m = (x, y) => H3(x + p.mouthX * 9, y + G.mouthY, 98), w = 13 * p.mouthW * (1 - p.purse * .72), c = p.smile * 8, y0 = 72 - p.smile * 1.5, op = p.open * 15;
     if (p.open > .04) {
       const up = y0 + c * .5 - op * .62 * (1 - clamp(p.smile * 1.4)); const d = `M${pt(m(-w, y0))}C${pt(m(-w, lerp(y0, up, .9)))} ${pt(m(-w * .5, up))} ${pt(m(0, up))}C${pt(m(w * .5, up))} ${pt(m(w, lerp(y0, up, .9)))} ${pt(m(w, y0))}C${pt(m(w * .96, y0 + op * 1.1))} ${pt(m(w * .5, y0 + op * 1.45 + c * .4))} ${pt(m(0, y0 + op * 1.45 + c * .4))}C${pt(m(-w * .5, y0 + op * 1.45 + c * .4))} ${pt(m(-w * .96, y0 + op * 1.1))} ${pt(m(-w, y0))}Z`;
       add('mouth', d, pal.ink, { stroke: pal.ink, sw: 2.4 });
@@ -266,9 +287,9 @@ export function draw(p, { dark = false, star = true, pal: own } = {}) {
 
   /* the idea */
   if (star) {
-    const x = 402 + p.starX, y = 100 + p.starY, k = max(0, p.star);
+    const x = 402 + p.starX, y = 100 + p.starY + (1 - G.bodyH) * 130, k = max(0, p.star);
     add('star', starPath(x, y, 23 * k, p.starR), pal.star, { stroke: pal.star, sw: 5 * k, opacity: k > .02 ? 1 : 0 });
-    for (let i = 0; i < 8; i++) { const a = i * PI / 4 + PI / 8, r0 = 34 + 26 * p.rays, len = 15 * sin(PI * clamp(p.rays)); add('ray' + i, `M${f(x + cos(a) * r0)} ${f(y + sin(a) * r0)}L${f(x + cos(a) * (r0 + len))} ${f(y + sin(a) * (r0 + len))}`, 'none', { stroke: pal.star, sw: 6 * sin(PI * clamp(p.rays)) ** .6 || 0, opacity: p.rays > .01 && p.rays < .99 ? 1 : 0 }); }
+    for (let i = 0; i < 8; i++) { const a = i * PI / 4 + PI / 8, r0 = 34 + 26 * p.rays, len = 15 * sin(PI * clamp(p.rays)); add('ray' + i, `M${f(x + cos(a) * r0)} ${f(y + sin(a) * r0)}L${f(x + cos(a) * (r0 + len))} ${f(y + sin(a) * (r0 + len))}`, 'none', { stroke: pal.star, sw: 6 * sin(PI * clamp(p.rays)) ** .6 || 0, opacity: p.rays > .03 && p.rays < .94 ? 1 : 0 }); }
   }
   return out;
 }

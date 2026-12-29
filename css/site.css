@@ -434,7 +434,7 @@ main { position: relative; z-index: 2; background: var(--bone); }
 .foot-name { position: relative; transform-origin: 50% 100%; }
 .foot-mark { display: block; width: 100%; height: auto; }
 /* He sleeps on the x, the one flat place in the name. */
-.foot-mull { position: absolute; right: -1%; bottom: 67%; width: 17%; }
+.foot-mull { position: absolute; right: -1%; bottom: 61%; width: 17%; }
 .foot-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 20px 32px; margin-top: clamp(32px, 4vw, 56px); font-size: 1rem; color: var(--coal-soft); }
 .foot-row nav { display: flex; gap: 24px; flex-wrap: wrap; }
 .foot-row a { color: var(--coal-ink); }

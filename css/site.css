@@ -450,9 +450,11 @@ main { position: relative; z-index: 2; background: var(--bone); }
 
 .band {
   --gh: clamp(70px, 9vw, 150px);
-  --mw: clamp(200px, 24vw, 420px);
+  --bh: clamp(480px, 64svh, 820px);
+  /* Never so big that the sun or moon (1.22 of Mull's width above the ground line) reaches the menu. */
+  --mw: min(clamp(200px, 24vw, 420px), calc((var(--bh) - var(--head-h) - var(--gh) * 0.5) / 1.22));
   --mr: max(calc(var(--m) + 1vw), calc((100vw - 1680px) / 2));
-  position: relative; overflow: hidden; min-height: clamp(440px, 64svh, 820px);
+  position: relative; overflow: hidden; min-height: var(--bh);
   display: flex; align-items: center;
   color: var(--hero-ink); background: linear-gradient(var(--sky0) 10%, var(--sky1) 70%);
 }

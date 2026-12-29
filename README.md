@@ -15,17 +15,26 @@ policy for Star Battle (and later apps). Plain HTML, one stylesheet and a little
 - `js/main.js`: the landing page's motion (scroll-linked scenes, entrances, the header, the films reel).
   `js/puzzle.js`: the playable puzzle, with the game's real hints. `js/page.js`: the inner pages' header,
   menu and entrances.
+- `js/mull.js`: the live Mull, one drawing posed by springs, with no dependencies. `js/stage.js` puts him on a page.
+  The source is `design/brand/mascot/rig/mull.js`; edit it there, then run `node build-site.mjs <this folder>` from
+  that folder. It copies the rig and refreshes the generated drawings in `index.html` (between the `<!-- land -->`,
+  `<!-- ground -->` and `<!-- mull-… -->` markers), so never edit those by hand.
 - `js/vendor/anime.esm.min.js`: anime.js 5.1.0 (MIT, licence beside it), self-hosted.
 - `fonts/`: Fraunces 600 and Manrope 500/700/800, subset to Latin as woff2, with their SIL OFL licences.
-- `img/`: logos and Mull from `design/brand/mascot/master`, the dusk hill's five plates and the astronomer from
-  the app, and the printed puzzle sheets. `media/`: the end card loop and its poster.
+- `img/`: logos and Mull's stills from the rig (`logos.py` and `stills.mjs`), the dusk hill's five plates and the astronomer from
+  the app, and the printed puzzle sheets. `media/`: the studio ident and its poster.
 
 **Every file a page loads comes from this site.** No analytics, trackers, CDNs or Google Fonts, so no page
 makes a third-party request. Keep it that way: self-host anything new.
 
 **Motion rules.** Every animation has a reduced-motion fallback (`html.rm`), and content stays visible if
 scripts fail: hidden start states apply only under `html.js`, which the page drops after 4 seconds if
-`main.js` never ran. Mull is never redrawn or animated inside; he only moves as a whole.
+`main.js` never ran. Mull moves only through the rig: new acting is a
+mood or a cue in `mull.js`, never a CSS transform on his parts. He runs only while on screen, and with reduced motion
+the still drawing already in the page stays.
+
+**Day and night.** The hero follows the visitor's clock: day from 6:00 to 19:00, night otherwise. Add `?sky=day` or
+`?sky=night` to look at either.
 
 When the app changes what it does with data, update the policy and its date before the app version ships.
 

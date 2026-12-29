@@ -3,7 +3,8 @@
 // anime's onScroll `sync`, so the page stays as fast and predictable as any plain page.
 
 import { animate, createTimeline, stagger, onScroll, svg, utils, createAnimatable, splitText, scrambleText } from './vendor/anime.esm.min.js';
-import { initPuzzle } from './puzzle.js';
+import { initPuzzle, drawBoard } from './puzzle.js';
+import { stage } from './stage.js';
 
 window.__mullfox = true;
 const A = { animate, stagger, utils };
@@ -79,41 +80,43 @@ addEventListener('keydown', (e) => { if (e.key === 'Escape' && sheet.dataset.ope
 
 const hero = $('.hero');
 const heroInner = $('.hero-inner');
-const mull = $('[data-mull]');
-const aha = $('.aha', mull);
-const mulling = $('.mulling', mull);
-const sparks = $$('.sparks i', mull);
+const night = root.dataset.sky === 'night';
+hero.dataset.head = night ? 'dark' : 'light';
+const mullEl = $('[data-mull]');
+// By day the star needs a deeper gold to stand clear of the sun.
+const mull = stage(mullEl, { dark: night, pal: night ? undefined : { star: '#DE9A22' }, reduced, mood: 'smile' });
 
 if (!reduced) {
+  // The day begins: the disc rises, the hills settle in one behind the other, the words arrive.
   const tl = createTimeline({ defaults: { ease: 'outExpo' } });
-  tl.add($$('.hero .line > span'), { y: ['105%', '0%'], duration: 1100, delay: stagger(110) }, 120)
-    .add($$('.hero [data-rise]'), { opacity: [0, 1], y: [22, 0], duration: 1000, delay: stagger(90) }, 520)
-    .add(mull, { opacity: [0, 1], scale: [0.94, 1], y: [24, 0], duration: 1400 }, 260)
-    .add(aha, { opacity: [0, 1], duration: 520, ease: 'inOutSine' }, 1900)
-    .add(mulling, { opacity: [1, 0], duration: 520, ease: 'inOutSine' }, 1900)
-    .add(sparks, { opacity: [0, 1, 0], x: [6, 34], scaleX: [0.3, 1, 0.5], duration: 760, delay: stagger(18), ease: 'outQuart' }, 1960);
-  // Each spark is a short gold ray pointing out of the idea star; its angle is set once, so it never spins.
-  sparks.forEach((s, i) => { s.style.rotate = (i * 45 - 90) + 'deg'; });
+  tl.add($('.disc'), { y: ['46%', '0%'], opacity: [0, 1], duration: 2200 }, 60)
+    .add($$('.world .l-far, .world .l-mid, .world .l-near'), { y: (_, i) => [90 + i * 46, 0], duration: 1700, delay: stagger(90) }, 60)
+    .add($('.world .l-clouds'), { opacity: [0, 1], duration: 1600, ease: 'linear' }, 400)
+    .add($$('.hero .line > span'), { y: ['105%', '0%'], duration: 1100, delay: stagger(110) }, 220)
+    .add($$('.hero [data-rise]'), { opacity: [0, 1], y: [22, 0], duration: 1000, delay: stagger(90) }, 620);
+  mull.fox.set({ star: 0 });
+  mull.fox.v.star = 0;
+  mull.fox.after(1.1, () => mull.fox.mullOver());
+  mullEl.addEventListener('click', () => { if (!mull.fox.acting) mull.fox.hop().after(0.55, () => mull.fox.mullOver({ quick: true })); });
 }
 
-// Mull leans a little towards the pointer; the headline answers the other way.
+// He watches the pointer; the hills answer it by their distance.
 if (fine && !reduced) {
-  const m = createAnimatable(mull, { x: 900, y: 900, ease: 'outQuart' });
-  const h = createAnimatable($('.hero .display'), { x: 1200, ease: 'outQuart' });
+  const movers = [['.disc', 5], ['.l-far', 9], ['.l-mid', 16], ['.l-near', 26]].map(([sel, d]) => [createAnimatable($(sel, heroInner), { x: 1300, ease: 'outQuart' }), d]);
   hero.addEventListener('pointermove', (e) => {
-    const nx = e.clientX / innerWidth - 0.5;
-    const ny = e.clientY / innerHeight - 0.5;
-    m.x(nx * 18); m.y(ny * 12); h.x(nx * -8);
+    const r = mullEl.getBoundingClientRect();
+    mull.fox.lookAt([(e.clientX - (r.left + r.width * 0.7)) / (innerWidth * 0.5), (e.clientY - (r.top + r.height * 0.42)) / (innerHeight * 0.5)]);
+    movers.forEach(([a, d]) => a.x((0.5 - e.clientX / innerWidth) * d));
   });
-  hero.addEventListener('pointerleave', () => { m.x(0); m.y(0); h.x(0); });
+  hero.addEventListener('pointerleave', () => { mull.fox.lookAt(null); movers.forEach(([a]) => a.x(0)); });
 }
 
-// The hero stays put on wide screens while Ember slides over it: it settles back and dims.
+// The hero stays put on wide screens while Ember slides over it: it drifts up and dusk falls on it.
 if (wide && !reduced) {
   const dim = $('.hero-dim');
   scrub($('.ember'), (p) => {
-    heroInner.style.transform = `scale(${1 - 0.07 * p}) translateY(${-2 * p}%)`;
-    dim.style.opacity = String(0.62 * p);
+    heroInner.style.transform = `translateY(${-9 * p}%)`;
+    dim.style.opacity = String(0.6 * p);
   }, { enter: 'bottom top', leave: 'top top', sync: 0.25 });
 }
 
@@ -246,6 +249,7 @@ if (!reduced) {
 
 /* ---------------- Star Battle: the dusk hill, pinned while its features pass ---------------- */
 
+drawBoard($('.sky-board'));
 const sb = $('.sb');
 const scene = $('[data-scene]');
 const starSvg = $('.stars', scene);
@@ -325,7 +329,6 @@ whileInView(scene, (on) => {
 });
 
 const feats = $$('.feat');
-const order = ['sky', 'hint', 'proof', 'journey'];
 let shown = null;
 function updateFeatures() {
   let active = -1;
@@ -335,12 +338,35 @@ function updateFeatures() {
   shown = active;
   feats.forEach((f, i) => f.classList.toggle('is-on', i === active));
   const key = active >= 0 ? feats[active].dataset.show : '';
-  scene.dataset.show = key === 'all' ? order.join(' ') : order.slice(0, order.indexOf(key) + 1).join(' ');
+  scene.dataset.show = key;
 }
 
 /* ---------------- Try one now ---------------- */
 
 initPuzzle($('#puzzle'), A, reduced);
+// Mull sits beside the board and follows the game.
+{
+  const el = $('[data-mull-play]');
+  const pal = stage(el, { dark: true, reduced, mood: 'smile' });
+  const { fox } = pal;
+  let calm = 0;
+  const settle = (s) => { const id = ++calm; fox.after(s, () => { if (id === calm && !fox.acting) { fox.mood('smile'); } }); };
+  const watch = (cell) => {
+    const c = $(`#puzzle [data-i="${cell}"]`), a = el.getBoundingClientRect();
+    if (!c) return fox.lookAt(null);
+    const b = c.getBoundingClientRect();
+    return fox.lookAt([(b.left - a.left - a.width * 0.7) / (innerWidth * 0.42), (b.top - a.top - a.height * 0.4) / (innerHeight * 0.55)]);
+  };
+  $('#puzzle').addEventListener('board', ({ detail: { type, cell } }) => {
+    watch(cell);
+    if (type === 'solved') { fox.keepStar = false; fox.mood('aha'); fox.v.star = 0; fox.v.starR = -70; fox.rays().kick({ squash: -9, headY: -160, flick: 9 }).lookAt(null); fox.after(0.9, () => { fox.blink(); fox.after(0.06, () => fox.mood('happy').hop()); }); calm += 1; return; }
+    if (type === 'star') { fox.mood('curious').kick({ headY: -50, flick: 3 }); settle(1.6); }
+    if (type === 'mark') { fox.mood('smile'); settle(1); }
+    if (type === 'wrong') { fox.blink().mood('weigh', { star: 0 }); settle(3); }
+    if (type === 'hint') { fox.blink().mood('think', { star: 0 }); settle(2.2); }
+    if (type === 'reset') { fox.mood('smile').lookAt(null).earFlick(1); }
+  });
+}
 if (!reduced) {
   $$('.play-back img').forEach((el, i) => {
     animate(el, { y: [40 + i * 18, 0], ease: 'linear', autoplay: onScroll({ target: $('.play'), enter: 'bottom top', leave: 'bottom bottom', sync: 0.25 }) });
@@ -410,10 +436,11 @@ if (!reduced) {
     onceInView(el, () => {
       const split = splitText(el, { lines: { wrap: 'clip' } });
       el.style.opacity = '1';
-      animate(split.lines, {
-        y: ['100%', '0%'], duration: 1100, delay: stagger(110), ease: 'outExpo',
+      // The lines exist only once the fonts have loaded, so the move waits for the split to say it is ready.
+      split.addEffect(({ lines }) => animate(lines, {
+        y: ['110%', '0%'], duration: 1100, delay: stagger(110), ease: 'outExpo',
         onComplete: () => split.revert(),
-      });
+      }));
     });
   });
 
@@ -440,7 +467,16 @@ if (fine && !reduced) {
 
 /* ---------------- Footer: the name settles in as the page lifts away ---------------- */
 
-const footMark = $('.foot-mark');
+const footMark = $('.foot-name');
+// Asleep on his own name; he opens his eyes if you come near, then dozes off again.
+{
+  const el = $('[data-mull-foot]');
+  const { fox } = stage(el, { dark: true, reduced, mood: 'sleepy', viewBox: '-110 90 540 540' });
+  if (!reduced && fine) {
+    el.addEventListener('pointerenter', () => fox.clear().mood('curious').earFlick(1));
+    el.addEventListener('pointerleave', () => fox.after(1.4, () => fox.mood('neutral', { topL: -0.2, topR: -0.2 })).after(2.6, () => fox.mood('sleepy')));
+  }
+}
 const footAnim = reduced ? null : createAnimatable(footMark, { scale: 700, y: 700, opacity: 700, ease: 'outQuart' });
 
 /* ---------------- One scroll loop for the cheap things ---------------- */

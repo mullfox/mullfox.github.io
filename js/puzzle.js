@@ -32,7 +32,14 @@ const SOLVED = 'Solved. That is the only answer: two different solvers checked i
 const colour = (s) => s.replace(/\bregion (\d+)\b/g, (_, k) => 'the ' + NAMES[Number(k) - 1] + ' region');
 const isSolved = (m) => SOL.every((i) => m[i] === 2) && m.filter((v) => v === 2).length === SOL.length;
 
+/** The same puzzle as a picture, for the Star Battle scene: region tints, and a star waiting in each answer cell. */
+export function drawBoard(el) {
+  el.innerHTML = [...REG].map((d, i) => `<i class="r${Math.floor(i / 6) + 1}" style="--t:${TINT[d]};--l:${LIT[d]};--k:${Math.max(0, SOL.indexOf(i))}">${SOL.includes(i) ? STAR : ''}</i>`).join('');
+}
+
 export function initPuzzle(root, A, reduced) {
+  // Tells anyone watching the board (Mull does) what just happened.
+  const tell = (type, cell = -1) => root.dispatchEvent(new CustomEvent('board', { detail: { type, cell } }));
   const cells = [...root.querySelectorAll('.pz-cell')];
   const msgEl = root.querySelector('.pz-msg');
   const hintBtn = root.querySelector('.pz-hint');
@@ -115,8 +122,8 @@ export function initPuzzle(root, A, reduced) {
     if (m.filter((v) => v === 2).length === 6 && !isSolved(m)) msg = 'Six stars, but at least one breaks a rule. Ask for a hint and it will show you which.';
     render();
     if (!reduced) A.animate(cells[i], { scale: [0.9, 1], duration: 360, ease: 'outQuart' });
-    if (isSolved(m) && !was) celebrate();
-    else if (m[i] === 2) popStar(i);
+    if (isSolved(m) && !was) { celebrate(); tell('solved', i); }
+    else { if (m[i] === 2) popStar(i); tell(msg ? 'wrong' : m[i] === 2 ? 'star' : 'mark', i); }
   }
 
   function hint() {
@@ -126,6 +133,7 @@ export function initPuzzle(root, A, reduced) {
       hi = wrong;
       msg = wrong.length === 1 ? 'Before the next step: the lit cell does not fit this sky. Tap it to change it.' : 'Before the next step: the lit cells do not fit this sky. Tap them to change them.';
       render();
+      tell('wrong', wrong[0]);
       if (!reduced) A.animate(wrong.map((i) => cells[i]), { scale: [0.92, 1], duration: 520, delay: A.stagger(40), ease: 'outQuart' });
       return;
     }
@@ -139,8 +147,8 @@ export function initPuzzle(root, A, reduced) {
     msg = s.t;
     render();
     if (!reduced) A.animate(s.c.map((i) => cells[i]), { scale: [0.9, 1], duration: 520, delay: A.stagger(35), ease: 'outQuart' });
-    if (isSolved(m)) celebrate();
-    else if (s.s) popStar(s.c[0]);
+    if (isSolved(m)) { celebrate(); tell('solved', s.c[0]); }
+    else { if (s.s) popStar(s.c[0]); tell('hint', s.c[0]); }
   }
 
   cells.forEach((el, i) => {
@@ -161,6 +169,7 @@ export function initPuzzle(root, A, reduced) {
     hi = [];
     msg = null;
     render();
+    tell('reset');
     if (!reduced) A.animate(cells, { scale: [0.94, 1], opacity: [0.6, 1], duration: 520, delay: A.stagger(14, { grid: [6, 6], from: 'center' }), ease: 'outQuart' });
   });
   grid.setAttribute('aria-describedby', 'pz-msg');
